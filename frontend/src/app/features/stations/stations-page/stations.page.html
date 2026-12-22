@@ -1,0 +1,179 @@
+<section class="stations">
+  <div class="stations__toolbar">
+    <label class="search">
+      <span class="sr-only">Search stations</span>
+      <input
+        type="search"
+        name="search"
+        placeholder="Search stations"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </label>
+
+    <div class="stations__actions">
+      @if (listError() || actionError()) {
+        <span class="status status--error" role="alert" [title]="listError() || actionError()">
+          {{ listError() || actionError() }}
+        </span>
+      } @else if (releaseFeedback()) {
+        <span class="status status--success" role="status" aria-live="polite">
+          {{ releaseFeedback() }}
+        </span>
+      } @else {
+        <span
+          class="status"
+          [class.status--empty]="selectedCount() === 0"
+          [attr.aria-hidden]="selectedCount() === 0"
+          aria-live="polite"
+        >
+          {{ selectedCount() }} selected
+        </span>
+      }
+      <button
+        type="button"
+        class="btn"
+        [attr.aria-busy]="loading()"
+        (click)="refreshNow()"
+        aria-label="Refresh stations"
+      >
+        Refresh
+      </button>
+      <span class="sr-only" role="status">{{ manualRefresh() && loading() ? 'Refreshing stations…' : '' }}</span>
+      <label class="refresh-toggle">
+        <input
+          type="checkbox"
+          [checked]="autoRefresh()"
+          (change)="toggleAutoRefresh()"
+        />
+        {{ refreshLabel() }}
+      </label>
+
+      <div class="columns" #columnsMenu>
+        <button
+          type="button"
+          class="btn"
+          aria-haspopup="true"
+          [attr.aria-expanded]="columnsOpen()"
+          (click)="toggleColumnsPanel()"
+        >
+          Columns
+          <span class="columns__caret" [class.is-open]="columnsOpen()" aria-hidden="true">▾</span>
+        </button>
+        @if (columnsOpen()) {
+          <div class="columns__panel" role="group" aria-label="Visible columns">
+            @for (column of availableColumns(); track column.key) {
+              <label class="columns__option">
+                <input
+                  type="checkbox"
+                  [checked]="isColumnVisible(column.key)"
+                  [disabled]="isLastVisibleColumn(column.key)"
+                  (change)="toggleColumn(column.key, $any($event.target).checked)"
+                />
+                {{ column.label }}
+              </label>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap" [attr.aria-busy]="loading()">
+    <table>
+      <thead>
+        <tr>
+          <th class="check">
+            <input
+              type="checkbox"
+              [checked]="allVisibleSelected()"
+              [disabled]="filteredStations().length === 0"
+              (change)="toggleAllVisible($any($event.target).checked)"
+              aria-label="Select all visible stations"
+            />
+          </th>
+          @for (column of visibleColumns(); track column.key) {
+            <th
+              [class]="'col col--' + column.key"
+              [attr.aria-sort]="
+                sortKey() === column.key
+                  ? sortDir() === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'
+              "
+            >
+              <button type="button" class="sort" (click)="toggleSort(column.key)">
+                <span>{{ column.label }}</span>
+                <span
+                  class="sort__arrow"
+                  [class.is-active]="sortKey() === column.key"
+                  aria-hidden="true"
+                >
+                  {{ sortKey() === column.key ? (sortDir() === 'asc' ? '↑' : '↓') : '↕' }}
+                </span>
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (station of filteredStations(); track station.id) {
+          <tr [class.is-selected]="isSelected(station.id)">
+            <td class="check">
+              <input
+                type="checkbox"
+                [checked]="isSelected(station.id)"
+                (change)="toggleRow(station.id, $any($event.target).checked)"
+                [attr.aria-label]="'Select station ' + station.mac"
+              />
+            </td>
+            @for (column of visibleColumns(); track column.key) {
+              <td
+                [class]="'col col--' + column.key"
+                [attr.dir]="column.key === 'releaseTime' ? null : 'auto'"
+                [attr.title]="column.key === 'releaseTime' ? null : cellValue(station, column.key)"
+              >
+                @if (column.key === 'releaseTime') {
+                  <app-countdown-badge [until]="station.releasedUntil" />
+                } @else {
+                  {{ cellValue(station, column.key) }}
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr class="empty-row">
+            <td [attr.colspan]="visibleColumns().length + 1" class="muted">
+              {{ loading() ? 'Loading stations…' : 'No stations found.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom-actions">
+    <span class="bottom-actions__label">Release stations for</span>
+    <button
+      type="button"
+      class="btn btn--outline btn--pill"
+      [disabled]="selectedCount() === 0 || releaseBusy() || !canReleaseStations()"
+      (click)="releaseSelected(10)"
+      aria-label="Release for 10 hours"
+      [attr.title]="!canReleaseStations() ? 'Releasing stations requires the Admin or Operator role' : null"
+    >
+      <img src="assets/icons/clock.svg" alt="" /> 10 Hours
+    </button>
+    <button
+      type="button"
+      class="btn btn--outline btn--pill"
+      [disabled]="selectedCount() === 0 || releaseBusy() || !canReleaseStations()"
+      (click)="releaseSelected(1)"
+      aria-label="Release for 1 hour"
+      [attr.title]="!canReleaseStations() ? 'Releasing stations requires the Admin or Operator role' : null"
+    >
+      <img src="assets/icons/clock.svg" alt="" /> 1 hour
+    </button>
+  </div>
+</section>

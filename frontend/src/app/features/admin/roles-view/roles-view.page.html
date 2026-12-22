@@ -1,0 +1,18 @@
+<section class="view">
+  <h1>Roles</h1>
+  <p class="muted">Read-only list of roles currently assigned to users.</p>
+
+  @if (usersService.loading()) {
+    <p class="muted">Loading…</p>
+  } @else if (usersService.error()) {
+    <p class="error" role="alert">{{ usersService.error() }}</p>
+  } @else {
+    <ul>
+      @for (role of roles(); track role) {
+        <li>{{ role }}</li>
+      } @empty {
+        <li class="muted">No roles found.</li>
+      }
+    </ul>
+  }
+</section>

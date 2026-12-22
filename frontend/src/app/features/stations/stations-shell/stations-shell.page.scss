@@ -1,0 +1,40 @@
+.stations-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.25rem 1.5rem 0;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pills a {
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--radius-pill);
+  color: var(--heading-text);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.pills a:hover:not(.is-active) {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+
+.pills a.is-active {
+  background: var(--secondary);
+  color: var(--white);
+}

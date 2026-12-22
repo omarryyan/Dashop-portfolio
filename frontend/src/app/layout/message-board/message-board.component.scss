@@ -1,0 +1,139 @@
+/* The host element is the grid item; the board fills it so the row height (one screen) limits it. */
+:host {
+  display: block;
+  height: 100%;
+  min-height: 0;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 1.125rem 1rem 1rem;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  color: var(--body-text);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.board__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.board__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--heading-text);
+}
+
+.board__close-icon {
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  mask: url("/assets/icons/msg-close-mask.svg") center / contain no-repeat;
+  -webkit-mask: url("/assets/icons/msg-close-mask.svg") center / contain no-repeat;
+}
+
+.board__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.board__item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: var(--radius-tile);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.board__item:last-child {
+  border-bottom: 0;
+}
+
+.board__item:hover {
+  background: var(--surface-hover);
+}
+
+.board__tile {
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-tile);
+  background: var(--primary-tint);
+}
+
+.board__tile--info {
+  background: var(--primary-tint);
+}
+
+.board__tile--success {
+  background: var(--success-tint);
+}
+
+.board__tile--warning {
+  background: var(--warning-tint);
+}
+
+.board__tile--danger {
+  background: var(--danger-tint);
+}
+
+.board__tile img {
+  width: 20px;
+  height: 20px;
+}
+
+.board__body {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.board__text {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--body-text);
+}
+
+.board__time {
+  font-family: "Montserrat", "Rubik", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+  color: var(--heading-text);
+}
+
+.board__muted {
+  color: var(--heading-text);
+}
+
+.board__error {
+  color: var(--danger);
+}
+
+/* Single-column layout: the board is stacked below, so give it a fixed scrollable height. */
+@media (max-width: 1000px) {
+  .board {
+    height: auto;
+    max-height: 24rem;
+  }
+}

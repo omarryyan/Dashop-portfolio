@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The local tool manifest is not application content. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);dotnet-tools.json</DefaultItemExcludes>
+    <!-- When built as a reference for Dashop.Api.Tests, output elsewhere so
+         `dotnet test` works while the API is running. Direct runs keep bin/. -->
+    <OutputPath Condition="'$(DashopApiTestReference)' == 'true'">obj/test-output/</OutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- IdentityModel pulls 10.0.2. 10.0.16 is the patched release for GHSA-jhxf-6qff-p2jg. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Confluent.Kafka" Version="2.16.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <PackageReference Include="StackExchange.Redis" Version="3.5.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dashop.Api.Tests" />
+  </ItemGroup>
+
+  <!-- Tests live under backend/; keep them out of the API compile. -->
+  <ItemGroup>
+    <Compile Remove="Dashop.Api.Tests\**\*.cs" />
+    <Content Remove="Dashop.Api.Tests\**\*" />
+    <None Remove="Dashop.Api.Tests\**\*" />
+  </ItemGroup>
+
+</Project>

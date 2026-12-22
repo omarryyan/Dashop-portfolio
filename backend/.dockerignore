@@ -1,0 +1,6 @@
+bin/
+obj/
+Dashop.Api.Tests/
+.vs/
+*.user
+*.md

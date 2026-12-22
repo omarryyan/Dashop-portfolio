@@ -1,0 +1,182 @@
+# Full stack: Kafka, Kafka UI, Redis, MySQL, the API, and the Angular app.
+# Named volumes keep broker logs, Redis data, MySQL data, and Data Protection keys.
+# `docker compose down` removes containers and keeps these volumes.
+# `docker compose down -v` deletes the volumes declared here and the data in them.
+# Published ports are bound to 127.0.0.1. Containers still reach each other by service name.
+# MYSQL_ROOT_PASSWORD, MYSQL_PASSWORD, and JWT_KEY can be overridden from the environment or a local .env file.
+# The defaults below are for local demonstration only.
+
+services:
+  # A new named volume is owned by root. The Kafka image runs as uid 1000, so this
+  # one-shot gives it ownership and then exits. It does not delete log files.
+  kafka-init:
+    image: apache/kafka:3.9.0
+    user: "0:0"
+    entrypoint: ["chown", "-R", "1000:1000", "/tmp/kraft-combined-logs"]
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    restart: "no"
+
+  kafka:
+    image: apache/kafka:3.9.0
+    hostname: kafka
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:9092:9092"
+    environment:
+      # Required by this image for a single combined KRaft node (no ZooKeeper).
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # 29092 is the address other containers use. 9092 is the address from this machine.
+      KAFKA_LISTENERS: PLAINTEXT://:29092,CONTROLLER://:9093,PLAINTEXT_HOST://:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      # A producer may also create the topic. New topics get 1 partition and replication factor 1.
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+    volumes:
+      - kafka-data:/tmp/kraft-combined-logs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 25s
+
+  # Consumer subscribe does not create topics (librdkafka since 1.6).
+  # This one-shot creates admin-notifications if the volume does not already have it.
+  kafka-topic-init:
+    image: apache/kafka:3.9.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint:
+      - /opt/kafka/bin/kafka-topics.sh
+      - --create
+      - --if-not-exists
+      - --topic
+      - admin-notifications
+      - --bootstrap-server
+      - kafka:29092
+      - --partitions
+      - "1"
+      - --replication-factor
+      - "1"
+    restart: "no"
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: dashop
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      DYNAMIC_CONFIG_ENABLED: "true"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-dashop-root-local}
+      MYSQL_DATABASE: dashop
+      MYSQL_USER: dashop
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-dashop-local}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-dashop-root-local}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    # AOF writes every change to /data, which the named volume keeps.
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "PING"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    # No host port. A fixed 5000 mapping cannot be shared by `docker compose up --scale api=2`.
+    # Nginx on web publishes 127.0.0.1:5000 and forwards to this service by Docker DNS.
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      Notifications__Enabled: "true"
+      Notifications__BootstrapServers: kafka:29092
+      Notifications__RedisConnectionString: redis:6379
+      DataProtection__KeysPath: /app/keys
+      Jwt__Key: ${JWT_KEY:-DEV_ONLY_Dashop_Jwt_Signing_Key_Change_Me_32+}
+      ConnectionStrings__Dashop: Server=mysql;Port=3306;Database=dashop;User=dashop;Password=${MYSQL_PASSWORD:-dashop-local}
+    volumes:
+      - dashop-keys:/app/keys
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka-topic-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 25s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:4200:80"
+      - "127.0.0.1:5000:5000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
+volumes:
+  kafka-data:
+  redis-data:
+  mysql-data:
+  dashop-keys:

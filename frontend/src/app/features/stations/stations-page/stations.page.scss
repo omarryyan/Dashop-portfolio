@@ -1,0 +1,197 @@
+/* Rendered inside the stations card (shell); fills it so the table scrolls in itself. */
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stations {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.stations__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.search {
+  display: flex;
+  flex: 1 1 14rem;
+  max-width: 25rem;
+}
+
+.search input {
+  width: 100%;
+}
+
+.stations__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* "N selected" / feedback / error lives in the toolbar; width is always reserved so nothing shifts. */
+.status {
+  min-width: 5.5rem;
+  max-width: 14rem;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--heading-text);
+}
+
+.status--empty {
+  visibility: hidden;
+}
+
+.status--error {
+  color: var(--danger);
+}
+
+.status--success {
+  color: var(--success);
+}
+
+.refresh-toggle {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 12px;
+  color: var(--heading-text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.columns {
+  position: relative;
+}
+
+.columns__caret {
+  display: inline-block;
+  font-size: 11px;
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.columns__caret.is-open {
+  transform: rotate(180deg);
+}
+
+.columns__panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 10;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 12.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--modal-shadow);
+  animation: dashop-dialog-in var(--dur-fast) var(--ease-standard);
+}
+
+.columns__option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+.columns__option:hover {
+  background: var(--surface-hover);
+}
+
+.columns__option:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+th.check,
+td.check {
+  width: 44px;
+  min-width: 44px;
+  padding: 0 0.5rem;
+  text-align: center;
+}
+
+.col--mac { min-width: 142px; font-variant-numeric: tabular-nums; }
+.col--ip { min-width: 102px; font-variant-numeric: tabular-nums; }
+.col--switchDetails { min-width: 140px; max-width: 240px; }
+.col--operatingSystem { min-width: 120px; max-width: 200px; }
+.col--faculty { min-width: 92px; max-width: 160px; }
+.col--blockType { min-width: 110px; max-width: 190px; }
+.col--releaseTime { min-width: 112px; }
+
+.sort {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.25rem 0.35rem;
+  margin-left: -0.35rem;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+.sort:hover {
+  background: var(--surface-hover);
+  color: var(--body-text);
+}
+
+.sort__arrow {
+  font-size: 12px;
+  opacity: 0.3;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.sort:hover .sort__arrow,
+.sort__arrow.is-active {
+  opacity: 1;
+  color: var(--primary);
+}
+
+.bottom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 77px;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border-divider);
+}
+
+.bottom-actions__label {
+  font-size: 14px;
+  color: var(--body-text);
+}
+
+.btn--pill img {
+  width: 16px;
+  height: 16px;
+}

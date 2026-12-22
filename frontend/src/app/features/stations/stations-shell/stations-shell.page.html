@@ -1,0 +1,10 @@
+<section class="stations-card">
+  <nav class="pills" aria-label="Stations views">
+    <a routerLink="/stations/blocked" routerLinkActive="is-active" ariaCurrentWhenActive="page">Blocked</a>
+    <a routerLink="/stations/released" routerLinkActive="is-active" ariaCurrentWhenActive="page">Temporary released</a>
+  </nav>
+
+  <router-outlet />
+</section>
+
+<app-notification-toast />

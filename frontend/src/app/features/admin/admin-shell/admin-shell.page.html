@@ -1,0 +1,36 @@
+<section class="admin">
+  <header class="admin__heading">
+    <h1>Admin settings</h1>
+    <span class="admin__rule" aria-hidden="true"></span>
+    <nav class="admin__crumb" aria-label="Breadcrumb">
+      <span>Admin settings</span>
+      <span class="admin__sep" aria-hidden="true">/</span>
+      <span aria-current="page">{{ sectionTitle() }}</span>
+    </nav>
+  </header>
+
+  <div class="admin__body">
+    <nav class="admin__nav" aria-label="Admin settings">
+      <a routerLink="/admin/users" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <span class="admin__icon admin__icon--users" aria-hidden="true"></span>
+        Users
+      </a>
+      <a routerLink="/admin/roles" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <span class="admin__icon admin__icon--roles" aria-hidden="true"></span>
+        Roles
+      </a>
+      <a routerLink="/admin/segments" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <span class="admin__icon admin__icon--segments" aria-hidden="true"></span>
+        Segments
+      </a>
+      <a routerLink="/admin/notifications" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        <span class="admin__icon admin__icon--notifications" aria-hidden="true"></span>
+        System notifications
+      </a>
+    </nav>
+
+    <div class="admin__content">
+      <router-outlet />
+    </div>
+  </div>
+</section>

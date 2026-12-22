@@ -1,0 +1,121 @@
+<section class="users">
+  <div class="users__toolbar">
+    <form class="search" (submit)="onSearchSubmit($event)">
+      <input
+        type="search"
+        name="search"
+        placeholder="Search users"
+        aria-label="Search users"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+      <button type="submit" class="btn">Search</button>
+    </form>
+
+    <div class="users__actions">
+      @if (listError()) {
+        <span class="status status--error" role="alert" [title]="listError()">
+          {{ listError() }}
+        </span>
+      }
+      <button type="button" class="btn btn--primary" (click)="openAdd()">Add user</button>
+    </div>
+  </div>
+
+  @if (loading() && users().length === 0) {
+    <p class="muted">Loading users…</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Roles</th>
+            <th>Segments</th>
+            <th class="actions-col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td dir="auto" [title]="user.username">{{ user.username }}</td>
+              <td dir="auto" [title]="user.firstName">{{ user.firstName }}</td>
+              <td dir="auto" [title]="user.lastName">{{ user.lastName }}</td>
+              <td>
+                <div class="role-badges">
+                  @for (role of user.roles; track role) {
+                    <span class="role-badge">{{ role }}</span>
+                  }
+                </div>
+              </td>
+              <td class="col--segments" dir="auto" [title]="joinList(user.segments)">
+                {{ joinList(user.segments) }}
+              </td>
+              <td class="actions">
+                <div class="actions__group">
+                  <button
+                    type="button"
+                    class="btn btn--icon"
+                    (click)="openEdit(user)"
+                    [attr.aria-label]="'Edit ' + user.username"
+                    title="Edit user"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--icon btn--icon-danger"
+                    (click)="openRemove(user)"
+                    [disabled]="user.id === currentUserId()"
+                    [attr.aria-label]="user.id === currentUserId() ? 'You cannot remove your own account' : 'Remove ' + user.username"
+                    [title]="user.id === currentUserId() ? 'You cannot remove your own account.' : 'Remove user'"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                      <path d="M10 11v6" />
+                      <path d="M14 11v6" />
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="empty-row">
+              <td colspan="6" class="muted">No users found.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+@if (dialogOpen()) {
+  <app-user-dialog
+    [mode]="dialogMode()"
+    [user]="dialogUser()"
+    [serverError]="dialogError()"
+    [busy]="dialogBusy()"
+    [lockOwnAdmin]="lockOwnAdmin()"
+    (closed)="closeDialog()"
+    (saved)="saveUser($event)"
+  />
+}
+
+@if (confirmOpen()) {
+  <app-confirm-dialog
+    title="Remove user"
+    [message]="'Remove user ' + (confirmUser()?.username ?? '') + '?'"
+    confirmLabel="Remove"
+    [busy]="confirmBusy()"
+    [error]="confirmError()"
+    (cancelled)="closeConfirm()"
+    (confirmed)="confirmRemove()"
+  />
+}

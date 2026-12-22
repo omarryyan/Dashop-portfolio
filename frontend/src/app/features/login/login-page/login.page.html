@@ -1,0 +1,60 @@
+<section class="login">
+  <div class="login__form-column">
+    <div class="login__form-wrap">
+      <div class="login__brand">
+        <img class="login__mark" src="assets/logos/login-brand.svg" alt="DASHOP" />
+      </div>
+
+      <h1 class="login__title">Welcome back</h1>
+      <p class="login__subtitle">To access your account, please log in using your email and password</p>
+
+      <form class="login__form" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>Email address</span>
+          <input
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="Email address"
+            [class.is-invalid]="submitted() && form.controls.email.invalid"
+          />
+          @if (submitted() && form.controls.email.invalid) {
+            <span class="field__error">
+              {{
+                form.controls.email.hasError('email')
+                  ? 'Enter a valid email.'
+                  : 'Email address is required.'
+              }}
+            </span>
+          }
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Password"
+            [class.is-invalid]="submitted() && form.controls.password.invalid"
+          />
+          @if (submitted() && form.controls.password.invalid) {
+            <span class="field__error">Password is required.</span>
+          }
+        </label>
+
+        @if (errorMessage()) {
+          <p class="login__error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <button type="submit" class="login__submit" [disabled]="submitting()">
+          {{ submitting() ? 'Signing in…' : 'Log in' }}
+        </button>
+      </form>
+
+      <p class="login__help">Need help? <span class="login__help-link">Contact Us</span></p>
+    </div>
+  </div>
+
+  <div class="login__hero" aria-hidden="true"></div>
+</section>

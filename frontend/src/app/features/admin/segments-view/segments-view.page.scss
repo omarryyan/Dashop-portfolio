@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.25rem 1.5rem;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+h1 {
+  margin: 0 0 0.35rem;
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--heading-text);
+}
+
+.error {
+  color: var(--danger);
+}
+
+ul {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--white);
+}
+
+li {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
+
+li:hover {
+  background: var(--surface-hover);
+}
+
+li:last-child {
+  border-bottom: 0;
+}

@@ -1,0 +1,49 @@
+@if (toasts().length > 0) {
+  <section class="toasts" aria-label="System notifications">
+    @for (toast of toasts(); track toast.id) {
+      <article
+        class="toast"
+        [class.toast--info]="toast.severity === 'Info'"
+        [class.toast--warning]="toast.severity === 'Warning'"
+        [class.toast--critical]="toast.severity === 'Critical'"
+        [attr.role]="toast.severity === 'Critical' ? 'alert' : 'status'"
+      >
+        <span class="toast__icon" aria-hidden="true">
+          @switch (toast.severity) {
+            @case ('Warning') {
+              <svg viewBox="0 0 20 20" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M10 2.2 1.6 17.2h16.8L10 2.2zm0 4.2c.4 0 .7.3.7.7v4.2c0 .4-.3.7-.7.7s-.7-.3-.7-.7V7.1c0-.4.3-.7.7-.7zm0 8.6a.9.9 0 1 0 0-1.8.9.9 0 0 0 0 1.8z"
+                />
+              </svg>
+            }
+            @case ('Critical') {
+              <svg viewBox="0 0 20 20" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M10 1.7a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6zm-.8 4.6h1.6v6.2H9.2V6.3zm.8 9.2a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"
+                />
+              </svg>
+            }
+            @default {
+              <svg viewBox="0 0 20 20" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M10 1.7a8.3 8.3 0 1 0 0 16.6 8.3 8.3 0 0 0 0-16.6zM9.2 8.8h1.6V14H9.2V8.8zm.8-1.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"
+                />
+              </svg>
+            }
+          }
+        </span>
+        <div class="toast__content">
+          <p class="toast__title">{{ toast.title }}</p>
+          <div class="toast__body" tabindex="0">{{ toast.body }}</div>
+        </div>
+        <button type="button" class="toast__dismiss" aria-label="Dismiss notification" (click)="dismiss(toast.id)">
+          <span aria-hidden="true">×</span>
+        </button>
+      </article>
+    }
+  </section>
+}

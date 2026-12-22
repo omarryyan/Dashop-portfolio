@@ -1,0 +1,27 @@
+<!-- No backdrop click handler: data dialogs close only via Cancel or Escape (see IMPLEMENTATION_RULES). -->
+<div class="overlay">
+  <div
+    #dialogEl
+    class="dialog"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirm-dialog-title"
+    aria-describedby="confirm-dialog-message"
+    tabindex="-1"
+  >
+    <span class="dialog__icon" aria-hidden="true"></span>
+    <h2 id="confirm-dialog-title">{{ title() }}</h2>
+    <p id="confirm-dialog-message">{{ message() }}</p>
+    @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+    }
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="cancelled.emit()">
+        Cancel
+      </button>
+      <button type="button" class="btn btn--danger" [disabled]="busy()" (click)="confirmed.emit()">
+        {{ busy() ? 'Working…' : confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</div>

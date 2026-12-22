@@ -1,0 +1,40 @@
+<aside class="board" aria-label="Message board">
+  <header class="board__header">
+    <h2 class="board__title">Message board</h2>
+    <button
+      type="button"
+      class="btn btn--icon board__close"
+      (click)="closeBoard()"
+      aria-label="Hide message board"
+      title="Hide board"
+    >
+      <span class="board__close-icon" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  @if (error()) {
+    <p class="board__error" role="alert">{{ error() }}</p>
+  } @else if (loading() && messages().length === 0) {
+    <p class="board__muted">Loading messages…</p>
+  } @else if (messages().length === 0) {
+    <p class="board__muted">No messages yet.</p>
+  } @else {
+    <ul class="board__list">
+      @for (message of messages(); track message.id) {
+        <li class="board__item">
+          <span
+            class="board__tile"
+            [class]="'board__tile board__tile--' + kindFor(message)"
+            aria-hidden="true"
+          >
+            <img [src]="iconFor(message)" alt="" />
+          </span>
+          <span class="board__body">
+            <span class="board__text">{{ message.text }}</span>
+            <span class="board__time">{{ formatTime(message.createdAt) }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  }
+</aside>

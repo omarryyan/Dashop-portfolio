@@ -1,0 +1,63 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(18, 19, 20, 0.45);
+  animation: dashop-fade-in var(--dur-med) var(--ease-standard);
+}
+
+.dialog {
+  width: min(100%, 512px);
+  padding: 2rem 1.75rem 1.75rem;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+  animation: dashop-dialog-in var(--dur-med) var(--ease-standard);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog__icon {
+  display: inline-block;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 0.75rem;
+  background-color: var(--danger);
+  mask: url("/assets/icons/alert.svg") center / contain no-repeat;
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--heading-text);
+}
+
+p {
+  margin: 0 0 1.5rem;
+  font-size: 14px;
+  color: var(--body-text);
+}
+
+.error {
+  margin: 0 0 1rem;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.dialog__actions .btn {
+  min-width: 112px;
+}

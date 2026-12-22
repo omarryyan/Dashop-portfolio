@@ -1,0 +1,45 @@
+<!-- No backdrop click handler: data dialogs close only via Cancel or Escape (see IMPLEMENTATION_RULES). -->
+<div class="overlay">
+  <div
+    #dialogEl
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="notification-dialog-title"
+    tabindex="-1"
+  >
+    <h2 id="notification-dialog-title">Add notification</h2>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="send()" novalidate>
+      <label class="field">
+        <span>Title</span>
+        <input class="input" type="text" formControlName="title" autocomplete="off" />
+      </label>
+
+      <label class="field">
+        <span>Severity</span>
+        <select class="input" formControlName="severity">
+          <option value="Info">Info</option>
+          <option value="Warning">Warning</option>
+          <option value="Critical">Critical</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Body</span>
+        <textarea class="input" rows="4" formControlName="body"></textarea>
+      </label>
+
+      @if (serverError()) {
+        <p class="error" role="alert">{{ serverError() }}</p>
+      }
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="requestClose()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="busy() || form.invalid">Send</button>
+      </div>
+    </form>
+  </div>
+</div>

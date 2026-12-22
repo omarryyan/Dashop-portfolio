@@ -1,0 +1,163 @@
+.login {
+  min-height: 100vh;
+  min-height: 100dvh; /* mobile: follows the visible viewport (address bar), no jump on scroll */
+  display: grid;
+  grid-template-columns: minmax(20rem, 484px) 1fr;
+  background: var(--white);
+}
+
+.login__form-column {
+  display: flex;
+  flex-direction: column;
+  /* Fluid side padding: 4.375rem (Figma) on wide screens, shrinking gracefully before the 800px breakpoint. */
+  padding: 1.25rem clamp(1.25rem, 6vw, 4.375rem);
+}
+
+.login__brand {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 2.25rem;
+}
+
+.login__mark {
+  width: 85px;
+  height: auto;
+}
+
+.login__form-wrap {
+  width: min(100%, 344px);
+  margin: auto 0;
+  padding: 2rem 0;
+}
+
+.login__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: normal;
+  color: var(--heading-text);
+}
+
+.login__subtitle {
+  margin: 0.75rem 0 1.5rem;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--body-text);
+}
+
+.login__form {
+  display: grid;
+  gap: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 12px;
+  color: var(--body-text);
+}
+
+.field input {
+  height: 38px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-input);
+  background: var(--white);
+  font-size: 14px;
+  color: var(--body-text);
+  transition:
+    border-color var(--dur-fast) var(--ease-standard),
+    box-shadow var(--dur-fast) var(--ease-standard);
+}
+
+.field input:hover:not(:focus) {
+  border-color: rgba(18, 19, 20, 0.42);
+}
+
+.field input.is-invalid {
+  border-color: var(--danger);
+}
+
+.field input.is-invalid:focus-visible {
+  box-shadow: 0 0 0 3px var(--danger-tint);
+}
+
+.field input::placeholder {
+  color: var(--placeholder);
+  font-size: 12px;
+}
+
+.field__error,
+.login__error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.login__error {
+  margin: 0;
+}
+
+.login__submit {
+  min-height: 40px;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--secondary);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    transform 80ms var(--ease-standard),
+    opacity var(--dur-fast) var(--ease-standard);
+}
+
+.login__submit:hover:not(:disabled) {
+  background: var(--secondary-hover);
+}
+
+.login__submit:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.login__submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.login__help {
+  margin: 1rem 0 0;
+  font-size: 12px;
+  color: var(--body-text);
+}
+
+.login__help-link {
+  color: var(--secondary);
+}
+
+.login__hero {
+  display: grid;
+  place-items: center;
+  background: var(--secondary) url("/assets/login/hero.png") center / cover no-repeat;
+}
+
+/* Small screens: single column, hero hidden — the form thinks it's the whole page, centered and full-width. */
+@media (max-width: 800px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login__form-column {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .login__form-wrap {
+    margin: auto; /* center both axes in the full-width column */
+  }
+
+  .login__hero {
+    display: none;
+  }
+}

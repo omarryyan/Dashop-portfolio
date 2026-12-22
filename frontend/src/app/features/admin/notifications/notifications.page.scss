@@ -1,0 +1,137 @@
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.notifications {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.25rem 1.5rem 1rem;
+  background: var(--white);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+
+.notifications__toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 37px;
+  margin-bottom: 0.85rem;
+}
+
+.notifications__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.list-button {
+  min-width: 14rem;
+}
+
+.status {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 1.25rem;
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status--error {
+  color: var(--danger);
+}
+
+.status--ok {
+  color: var(--success);
+}
+
+.table-wrap {
+  flex: 1 1 auto;
+}
+
+.table-wrap table {
+  table-layout: fixed;
+}
+
+.table-wrap table.is-empty {
+  height: 100%;
+}
+
+.col-title { width: 18%; }
+.col-body { width: 34%; }
+.col-severity { width: 14%; }
+.col-by { width: 14%; }
+.col-at { width: 20%; }
+
+.table-wrap td.cell-wrap {
+  height: auto;
+  min-height: 58px;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+}
+
+.severity {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-badge);
+  background: var(--primary-tint);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.severity--info {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+
+.severity--warning {
+  background: var(--warning-tint);
+  color: var(--heading-text);
+}
+
+.severity--critical {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.empty-row td {
+  height: auto;
+  min-height: 58px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table-wrap table.is-empty .empty-row,
+.table-wrap table.is-empty .empty-row td {
+  height: 100%;
+}
+
+@media (max-width: 720px) {
+  .notifications__toolbar {
+    flex-wrap: wrap;
+  }
+
+  .notifications__actions {
+    margin-left: auto;
+  }
+}

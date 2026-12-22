@@ -1,0 +1,120 @@
+<!-- No backdrop click handler: data dialogs close only via Cancel or Escape (see IMPLEMENTATION_RULES). -->
+<div class="overlay">
+  <div
+    #dialogEl
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="user-dialog-title"
+    tabindex="-1"
+  >
+    <h2 id="user-dialog-title">{{ title() }}</h2>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        <span>User name</span>
+        <input class="input" formControlName="username" autocomplete="off" />
+        @if (form.controls.username.touched && form.controls.username.invalid) {
+          <span class="field__error">User name is required.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span>First name</span>
+        <input class="input" formControlName="firstName" />
+        @if (form.controls.firstName.touched && form.controls.firstName.invalid) {
+          <span class="field__error">First name is required.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span>Last name</span>
+        <input class="input" formControlName="lastName" />
+        @if (form.controls.lastName.touched && form.controls.lastName.invalid) {
+          <span class="field__error">Last name is required.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span>Email address</span>
+        <input class="input" type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field__error">
+            {{ form.controls.email.hasError('email') ? 'Enter a valid email address.' : 'Email address is required.' }}
+          </span>
+        }
+      </label>
+
+      @if (mode() === 'add') {
+        <label class="field">
+          <span>Password</span>
+          <input class="input" type="password" formControlName="password" autocomplete="new-password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="field__error">Password is required.</span>
+          }
+        </label>
+      }
+
+      <fieldset class="fieldset">
+        <legend>Roles</legend>
+        <div class="checks">
+          @for (role of knownRoles; track role) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="isRoleSelected(role)"
+                [disabled]="lockOwnAdmin() && role === 'Admin'"
+                [attr.title]="lockOwnAdmin() && role === 'Admin' ? 'You cannot remove your own Admin role.' : null"
+                (change)="toggleRole(role, $any($event.target).checked)"
+              />
+              {{ role }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Segments</legend>
+        <div class="checks">
+          @for (segment of knownSegments; track segment) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="isSegmentSelected(segment)"
+                (change)="toggleSegment(segment, $any($event.target).checked)"
+              />
+              {{ segment }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (selectionError()) {
+        <p class="error" role="alert">{{ selectionError() }}</p>
+      }
+      @if (serverError()) {
+        <p class="error" role="alert">{{ serverError() }}</p>
+      }
+
+      <div class="dialog__actions">
+        <button type="button" class="btn btn--outline" [disabled]="busy()" (click)="requestClose()">
+          Close
+        </button>
+        <button type="submit" class="btn btn--primary btn--save" [disabled]="busy()">
+          <img src="assets/icons/save.svg" alt="" />
+          {{ busy() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@if (confirmDiscardOpen()) {
+  <app-confirm-dialog
+    title="Discard unsaved changes?"
+    message="You have unsaved changes. Are you sure you want to close without saving?"
+    confirmLabel="Discard"
+    (cancelled)="confirmDiscardOpen.set(false)"
+    (confirmed)="confirmDiscard()"
+  />
+}

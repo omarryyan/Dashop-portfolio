@@ -1,0 +1,67 @@
+<div class="shell" [class.shell--board-hidden]="!boardVisible()">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a class="sidebar__brand" routerLink="/stations" aria-label="DASHOP">
+      <img class="sidebar__mark" src="assets/logos/login-brand.svg" alt="" />
+    </a>
+
+    <nav class="sidebar__nav">
+      <a
+        routerLink="/stations"
+        routerLinkActive="is-active"
+        aria-label="Stations"
+        title="Stations"
+      >
+        <span class="sidebar__icon sidebar__icon--stations" aria-hidden="true"></span>
+      </a>
+
+      @if (isAdmin()) {
+        <a
+          routerLink="/admin"
+          routerLinkActive="is-active"
+          aria-label="Admin Settings"
+          title="Admin Settings"
+        >
+          <span class="sidebar__icon sidebar__icon--settings" aria-hidden="true"></span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <div class="header__identity">
+        <img class="header__avatar" src="assets/images/nav-avatar.png" alt="" />
+        <div class="header__meta">
+          <p class="header__crumb">{{ breadcrumb() }}</p>
+          <p class="header__user">{{ displayName() }} · {{ role() }}</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <button
+          type="button"
+          class="btn header__button"
+          [attr.aria-pressed]="boardVisible()"
+          (click)="toggleBoard()"
+        >
+          <img class="header__icon" src="assets/icons/nav-icon-comment.svg" alt="" />
+          <span>{{ boardVisible() ? 'Hide board' : 'Show board' }}</span>
+        </button>
+        <button type="button" class="btn btn--primary header__logout" (click)="logout()">
+          Log out
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <div
+    class="shell__board"
+    [attr.aria-hidden]="!boardVisible()"
+    [attr.inert]="!boardVisible() ? '' : null"
+  >
+    <app-message-board />
+  </div>
+</div>
